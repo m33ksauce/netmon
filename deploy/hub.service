@@ -1,0 +1,15 @@
+[Unit]
+Description=netmon hub dashboard
+After=network-online.target nats-server.service
+Wants=network-online.target nats-server.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/netmon-hub -config /etc/netmon/hub.yaml
+Restart=always
+RestartSec=5
+User=netmon
+Group=netmon
+
+[Install]
+WantedBy=multi-user.target

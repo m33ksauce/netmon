@@ -1,0 +1,16 @@
+[Unit]
+Description=netmon probe
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/netmon-probe -config /etc/netmon/probe.yaml
+Restart=always
+RestartSec=5
+User=netmon
+Group=netmon
+StateDirectory=netmon
+
+[Install]
+WantedBy=multi-user.target

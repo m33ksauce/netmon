@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>netmon — {{.ID}}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <h1><a href="/">netmon</a></h1>
+        <span class="subtitle">Probe: {{.ID}}</span>
+        <span class="dot dot-{{.Status}}"></span>
+    </header>
+    <main>
+        <section class="current">
+            <h2>Current State</h2>
+            <dl>
+                <dt>Local IPs</dt>
+                <dd class="mono">{{range .State.LastHeartbeat.LocalIPs}}{{.}} {{end}}</dd>
+                <dt>Public IP</dt>
+                <dd class="mono">{{.State.LastHeartbeat.PublicIP}}</dd>
+                <dt>Gateway</dt>
+                <dd class="mono">{{.State.LastHeartbeat.Gateway}}</dd>
+                <dt>Uptime</dt>
+                <dd>{{.State.LastHeartbeat.Uptime}}</dd>
+            </dl>
+        </section>
+
+        <section>
+            <h2>Heartbeat History</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Uptime</th>
+                        <th>Local IPs</th>
+                        <th>Public IP</th>
+                        <th>Ping Results</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .History}}
+                    <tr>
+                        <td class="mono">{{.Timestamp}}</td>
+                        <td>{{.Uptime}}</td>
+                        <td class="mono">{{.LocalIPs}}</td>
+                        <td class="mono">{{.PublicIP}}</td>
+                        <td>
+                            {{range .Pings}}
+                            <span class="ping {{if .Reachable}}ping-ok{{else}}ping-fail{{end}}">
+                                {{.Target}}: {{if .Reachable}}{{.Latency}} ({{.Loss}} loss){{else}}down{{end}}
+                            </span>
+                            {{end}}
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </section>
+    </main>
+    <script>
+        const es = new EventSource("/events");
+        es.onmessage = function(e) {
+            const hb = JSON.parse(e.data);
+            if (hb.probe_id === "{{.ID}}") {
+                location.reload();
+            }
+        };
+    </script>
+</body>
+</html>
