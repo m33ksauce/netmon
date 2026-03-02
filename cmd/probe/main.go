@@ -27,13 +27,17 @@ type Config struct {
 
 func defaultConfig() Config {
 	hostname, _ := os.Hostname()
+	cacheDir, _ := os.UserCacheDir()
+	if cacheDir == "" {
+		cacheDir = "/tmp"
+	}
 	return Config{
 		ProbeID:              hostname,
 		NatsURL:              "nats://localhost:4222",
 		HeartbeatInterval:    60 * time.Second,
 		PingTargets:          []string{"1.1.1.1", "8.8.8.8"},
 		PublicIPCheckInterval: 5 * time.Minute,
-		QueuePath:            "/var/lib/netmon/queue.db",
+		QueuePath:            filepath.Join(cacheDir, "netmon", "queue.db"),
 	}
 }
 

@@ -163,6 +163,40 @@ open http://<hub-tailscale-ip>:8080
 - **Hub** subscribes to `probe.>`, tracks probe state in memory, serves a web dashboard with live SSE updates
 - Probe status: green (<90s since last heartbeat), yellow (<5min), red (>5min)
 
+## Kubernetes (local)
+
+Run the full stack (NATS, hub, Prometheus, Grafana) locally in [kind](https://kind.sigs.k8s.io/). Remote RPi probes connect over Tailscale to `localhost:4222`.
+
+**Prerequisites:** Docker, kind, kubectl
+
+```sh
+# 1. Create the kind cluster with port mappings
+make kind-cluster
+
+# 2. Build the hub image, load it into kind, and apply all manifests
+make k8s-up
+
+# 3. Verify pods are running
+kubectl -n netmon get pods
+```
+
+**Exposed ports:**
+
+| Port | Service |
+|---|---|
+| `localhost:8080` | Hub dashboard |
+| `localhost:3000` | Grafana (admin/admin, anonymous viewer) |
+| `localhost:4222` | NATS (for RPi probes via Tailscale) |
+
+Point a remote probe at `nats://<your-tailscale-ip>:4222` and it will appear in both the hub dashboard and Grafana.
+
+The hub exposes Prometheus metrics at `/metrics` — Prometheus scrapes this automatically in the k8s stack.
+
+```sh
+# Tear down
+make k8s-down
+```
+
 ## Local development
 
 Run everything on your Mac for testing:

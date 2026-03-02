@@ -1,0 +1,29 @@
+{{define "probe_history"}}
+{{range .Records}}
+<tr>
+    <td class="mono">{{.Timestamp}}</td>
+    <td>{{.Uptime}}</td>
+    <td class="mono">{{joinStrings .LocalIPs ", "}}</td>
+    <td class="mono">{{.PublicIP}}</td>
+    <td>
+        {{range .PingResults}}
+        <span class="ping {{if .Reachable}}ping-ok{{else}}ping-fail{{end}}">
+            {{.Target}}: {{if .Reachable}}{{formatLatency .Latency}} ({{formatLoss .Loss}} loss){{else}}down{{end}}
+        </span>
+        {{end}}
+    </td>
+</tr>
+{{end}}
+{{if .HasMore}}
+<tr>
+    <td colspan="5">
+        <button class="load-more"
+                hx-get="/partials/probe-history?id={{.ProbeID}}&cursor={{.NextCursor}}&limit=25"
+                hx-target="closest tr"
+                hx-swap="outerHTML">
+            Load More
+        </button>
+    </td>
+</tr>
+{{end}}
+{{end}}

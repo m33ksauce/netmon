@@ -1,0 +1,30 @@
+{{define "probe_current"}}
+<h2>Current State</h2>
+<div class="kv-grid">
+    <div class="kv">
+        <span class="kv-label">Local IPs</span>
+        <span class="kv-value mono">{{joinStrings .LocalIPs ", "}}</span>
+    </div>
+    <div class="kv">
+        <span class="kv-label">Public IP</span>
+        <span class="kv-value mono">{{.PublicIP}}</span>
+    </div>
+    <div class="kv">
+        <span class="kv-label">Gateway</span>
+        <span class="kv-value mono">{{.Gateway}}</span>
+    </div>
+    <div class="kv">
+        <span class="kv-label">Uptime</span>
+        <span class="kv-value">{{.Uptime}}</span>
+    </div>
+</div>
+{{if .PingResults}}
+<div class="current-pings">
+    {{range .PingResults}}
+    <span class="ping {{if .Reachable}}ping-ok{{else}}ping-fail{{end}}">
+        {{.Target}}: {{if .Reachable}}{{formatLatency .Latency}} ({{formatLoss .Loss}} loss){{else}}down{{end}}
+    </span>
+    {{end}}
+</div>
+{{end}}
+{{end}}

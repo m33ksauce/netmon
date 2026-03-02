@@ -1,0 +1,27 @@
+{{define "index_rows"}}
+{{range .}}
+<tr>
+    <td>
+        <span class="status-badge status-{{.Status}}">
+            <span class="dot dot-{{.Status}}"></span>
+            {{.StatusLabel}}
+        </span>
+    </td>
+    <td><a href="/probe/{{.ID}}" class="probe-link">{{.ID}}</a></td>
+    <td class="mono dim">{{joinStrings .LocalIPs ", "}}</td>
+    <td class="mono">{{.PublicIP}}</td>
+    <td class="mono dim">{{.Gateway}}</td>
+    <td>{{.Uptime}}</td>
+    <td>
+        {{range .PingResults}}
+        <span class="ping {{if .Reachable}}ping-ok{{else}}ping-fail{{end}}">
+            {{.Target}}: {{if .Reachable}}{{formatLatency .Latency}}{{else}}down{{end}}
+        </span>
+        {{end}}
+    </td>
+    <td class="dim">{{.LastSeen}}</td>
+</tr>
+{{else}}
+<tr><td colspan="8" class="empty">No probes reporting yet. Start a probe to see data here.</td></tr>
+{{end}}
+{{end}}

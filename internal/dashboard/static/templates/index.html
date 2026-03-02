@@ -1,0 +1,36 @@
+{{define "title"}}netmon — Network Monitor{{end}}
+
+{{define "content"}}
+<div sse-connect="/events">
+    <div class="page-header">
+        <h1>Probes</h1>
+        <div class="summary-pills">
+            <span class="pill">{{.Total}} total</span>
+            {{if gt .Online 0}}<span class="pill pill-green">{{.Online}} online</span>{{end}}
+            {{if gt .Stale 0}}<span class="pill pill-yellow">{{.Stale}} stale</span>{{end}}
+            {{if gt .Offline 0}}<span class="pill pill-red">{{.Offline}} offline</span>{{end}}
+        </div>
+    </div>
+    <div class="card">
+        <div class="table-wrap">
+            <table id="probes">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Probe</th>
+                        <th>Local IPs</th>
+                        <th>Public IP</th>
+                        <th>Gateway</th>
+                        <th>Uptime</th>
+                        <th>Ping Results</th>
+                        <th>Last Seen</th>
+                    </tr>
+                </thead>
+                <tbody hx-get="/partials/index-rows" hx-trigger="sse:heartbeat" hx-swap="innerHTML">
+                    {{template "index_rows" .Probes}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{{end}}

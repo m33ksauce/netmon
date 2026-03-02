@@ -6,38 +6,44 @@ import (
 	"sync"
 )
 
+type sseMessage struct {
+	event string
+	data  string
+}
+
 type SSEBroker struct {
 	mu      sync.RWMutex
-	clients map[chan string]struct{}
+	clients map[chan sseMessage]struct{}
 }
 
 func NewSSEBroker() *SSEBroker {
 	return &SSEBroker{
-		clients: make(map[chan string]struct{}),
+		clients: make(map[chan sseMessage]struct{}),
 	}
 }
 
-func (b *SSEBroker) Subscribe() chan string {
-	ch := make(chan string, 64)
+func (b *SSEBroker) Subscribe() chan sseMessage {
+	ch := make(chan sseMessage, 64)
 	b.mu.Lock()
 	b.clients[ch] = struct{}{}
 	b.mu.Unlock()
 	return ch
 }
 
-func (b *SSEBroker) Unsubscribe(ch chan string) {
+func (b *SSEBroker) Unsubscribe(ch chan sseMessage) {
 	b.mu.Lock()
 	delete(b.clients, ch)
 	b.mu.Unlock()
 	close(ch)
 }
 
-func (b *SSEBroker) Broadcast(data string) {
+func (b *SSEBroker) Broadcast(eventType, data string) {
+	msg := sseMessage{event: eventType, data: data}
 	b.mu.RLock()
 	defer b.mu.RUnlock()
 	for ch := range b.clients {
 		select {
-		case ch <- data:
+		case ch <- msg:
 		default:
 			// drop if client is slow
 		}
@@ -64,7 +70,7 @@ func (b *SSEBroker) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			if !ok {
 				return
 			}
-			fmt.Fprintf(w, "data: %s\n\n", msg)
+			fmt.Fprintf(w, "event: %s\ndata: %s\n\n", msg.event, msg.data)
 			flusher.Flush()
 		case <-r.Context().Done():
 			return
